@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flashcards</title><link rel="icon" type="image/png" href="./cards.png"><link rel="manifest" href="./cards.json"><link rel="apple-touch-icon" href="./cards.png"><meta name="theme-color" content="#ffe3f0">
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:560px;padding:20px;background:#ffe3f0;color:#2b0f1f;font:16px/1.5 system-ui,sans-serif;color-scheme:light}h1,h2{color:#c4186c;font-family:Georgia,serif}
+input,textarea,button,select,label.i{font:inherit;width:100%;padding:11px;margin:4px 0;border-radius:14px;border:2px solid #e58ab6;background:#fff;color:#2b0f1f}button.go{background:#ff8cc3;font-weight:700}
+label.i{display:flex;gap:10px;align-items:center}label.i input{width:22px;height:22px;margin:0;accent-color:#c4186c}label.i span{flex:1}label.i button{width:auto;margin:0;padding:2px 8px}img{width:48%;margin:1%;border-radius:14px}</style><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet"><style>
+body{background:#f1efec;font-family:'Patrick Hand',cursive;font-size:19px}
+.card{position:relative;background:#fff;border-radius:10px;padding:44px 20px 24px;min-height:330px;text-align:center;box-shadow:6px 6px 0 -1px #fff,8px 8px 8px #0002,12px 12px 0 -1px #fff,14px 14px 10px #0002}
+.card::before{content:"";position:absolute;left:14px;top:-16px;width:26px;height:40px;border:4px solid #555;border-radius:50%}
+#deckname,#tabs button{background:#f2c9c9;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);border:0;border-radius:0}
+#deckname{display:inline-block;padding:4px 34px;font-size:26px;text-transform:uppercase}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}#tabs button{width:auto;padding:6px 18px}#tabs button.on{background:#e79a9a}
+#a{white-space:pre-line}</style></head><body><img src="./cards.png" alt="" style="display:block;width:110px;margin:0 auto 8px;border-radius:24px"><h1>Flashcards</h1><div id="tabs"></div><div class="card"><div id="deckname"></div><h2 id="q"></h2><p id="a"></p></div><p id="left"></p><div id="btns"></div><h2>Add a card</h2><input id="nd" placeholder="Deck (e.g. Heart, Binary)" aria-label="Deck"><input id="nq" placeholder="Question"><textarea id="na" placeholder="Answer"></textarea><button class="go" id="add">Add card</button><h2>All cards</h2><div id="all"></div>
+<script>const $=i=>document.getElementById(i),day=new Date().toLocaleDateString('en-CA');let d;try{d=JSON.parse(localStorage.getItem('cards'))}catch{}
+const keep=()=>{try{localStorage.setItem('cards',JSON.stringify(d));return true}catch{alert('Could not save. Storage may be full.');return false}};
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+function tick(box,text,on,set,del){const l=el('label'),c=el('input'),s=el('span',text);l.className='i';c.type='checkbox';c.checked=!!on;c.onchange=()=>set(c.checked);l.append(c,s);if(del){const b=el('button','✕');b.setAttribute('aria-label','Remove '+text);b.onclick=e=>{e.preventDefault();del()};l.append(b)}box.append(l)}
+d=d||[{q:'What is 1010 in decimal?',a:'10',box:0,due:day}];let cur,deck='All';
+d.forEach(c=>c.deck=c.deck||'General');
+let added=false;try{added=localStorage.cardsBody}catch{}
+if(!added){[['Heart','Name the four chambers of the heart','Right atrium, right ventricle, left atrium, left ventricle'],['Heart','What is cardiac output?','Heart rate × stroke volume'],['Brain','What does the occipital lobe do?','Vision'],['Brain','What does the cerebellum do?','Balance and coordination'],['Digestive','Where are most nutrients absorbed?','Small intestine'],['Renal','What carries urine from kidney to bladder?','Ureter']].forEach(([k,q,a])=>d.push({deck:k,q,a,box:0,due:day}));keep();try{localStorage.cardsBody=1}catch{}}
+function btn(t,f){const b=el('button',t);b.className='go';b.onclick=f;$('btns').append(b)}
+function rate(ok){cur.box=ok?Math.min(4,cur.box+1):0;const n=new Date();n.setDate(n.getDate()+[0,1,3,7,14][cur.box]);cur.due=n.toLocaleDateString('en-CA');d.push(d.splice(d.indexOf(cur),1)[0]);keep();draw()}
+function draw(){$('tabs').textContent='';['All',...new Set(d.map(c=>c.deck))].forEach(n=>{const b=el('button',n);if(n===deck)b.className='on';b.onclick=()=>{deck=n;draw()};$('tabs').append(b)});const due=d.filter(c=>c.due<=day&&(deck==='All'||c.deck===deck));cur=due[0];$('deckname').textContent=cur?cur.deck:deck;$('left').textContent=due.length+' to review today';$('q').textContent=cur?cur.q:'All done for today 🎀';$('a').textContent='';$('btns').textContent='';
+if(cur)btn('Show answer',()=>{$('a').textContent=cur.a;$('btns').textContent='';btn('I got it',()=>rate(true));btn('I missed it',()=>rate(false))});
+$('all').textContent='';d.forEach(c=>{const p=el('button','Remove: '+c.q);p.onclick=()=>{if(confirm('Remove this card?')){d.splice(d.indexOf(c),1);keep();draw()}};$('all').append(p)})}
+$('add').onclick=()=>{const q=$('nq').value.trim(),a=$('na').value.trim();if(!q||!a)return;d.push({deck:$('nd').value.trim()||'General',q,a,box:0,due:day});keep();$('nq').value=$('na').value='';draw()};draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');</script></body></html>
